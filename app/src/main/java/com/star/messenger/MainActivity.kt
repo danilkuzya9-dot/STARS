@@ -42,9 +42,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         currentActivity = this
-        setContent { MaterialTheme { StarApp() } }
+        setContent { MaterialTheme { StarApp(this) } }
     }
-    override fun onDestroy() { currentActivity = null; super.onDestroy() }
 }
 
 data class ChatItem(
@@ -62,7 +61,7 @@ data class MessageItem(
 )
 
 @Composable
-fun StarApp() {
+fun StarApp(activity: ComponentActivity) {
     var user by remember { mutableStateOf(auth.currentUser) }
     var selectedChat by remember { mutableStateOf<ChatItem?>(null) }
     var error by remember { mutableStateOf("") }
@@ -77,8 +76,6 @@ fun StarApp() {
         PhoneLogin(
             error = error,
             onSendCode = { phone, onCode ->
-                val activity = currentActivity
-                if (activity == null) { error = "Перезапусти приложение и попробуй снова"; return@PhoneLogin }
                 val normalized = phone.trim()
                 if (!normalized.matches(Regex("^\\+[1-9][0-9]{7,14}$"))) { error = "Введи номер в формате +7924..."; return@PhoneLogin }
                 val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
@@ -124,8 +121,6 @@ fun StarApp() {
         SnackbarHost(hostState = remember { SnackbarHostState() }, modifier = Modifier)
     }
 }
-
-private var currentActivity: android.app.Activity? = null
 
 @Composable
 fun PhoneLogin(error: String, onSendCode: (String, (String) -> Unit) -> Unit, onVerify: (String, String) -> Unit) {
