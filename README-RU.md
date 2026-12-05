@@ -1,34 +1,28 @@
-# STAR Android — версия 0.2
+# STAR Android — версия 0.3
 
-В этой версии подготовлены экран диалогов, создание чата по номеру телефона и отправка/получение сообщений через Cloud Firestore.
+Android-мессенджер STAR на Kotlin, Jetpack Compose и Firebase.
 
-## Важно
-Это исходники, не собранный APK. Для сборки нужен Android build environment. В этом архиве намеренно нет `google-services.json`: скопируй свой Firebase-файл в `app/google-services.json`.
+## Реализовано в исходниках
+- Вход по номеру телефона через Firebase Phone Authentication (SMS).
+- Сохранение профиля пользователя в Firestore.
+- Список личных чатов и создание диалога по номеру телефона.
+- Отправка и получение сообщений в реальном времени.
+- Фиолетовый интерфейс STAR.
 
-## Firebase
-1. Открой Firebase Console → проект `star-4b351`.
-2. Authentication → Sign-in method → Phone: включи провайдера.
-3. Firestore Database: создай базу.
-4. В Firebase Project settings → Your apps → Android app `com.star.messenger` скачай `google-services.json` и положи в папку `app/`.
-5. В Firestore → Rules вставь содержимое `firestore.rules` и опубликуй.
-6. В Authentication → Settings → Authorized domains проверь настройки, если Firebase их запрашивает.
+## Настройка Firebase — обязательна для запуска
+1. Firebase Console → проект STAR → Authentication → Sign-in method → Phone включён.
+2. Firestore Database создана.
+3. Android-приложение Firebase зарегистрировано с package name `com.star.messenger`.
+4. Файл `google-services.json` нужно положить в `app/google-services.json`.
+5. В Firestore → Rules опубликуй правила из `firestore.rules`.
+6. Добавь SHA-1 и SHA-256 сертификата сборки в Firebase, если Firebase этого требует для Phone Auth.
 
-## Как работают чаты
-- Пользователь должен сначала войти в STAR по своему номеру.
-- При первом входе приложение должно создать документ `users/{uid}` с полем `phoneNumber` (E.164, например +7...).
-- Чтобы начать чат, введи номер второго пользователя в международном формате.
-- Второй пользователь тоже должен хотя бы раз войти в STAR.
-- Сообщения хранятся в `chats/{chatId}/messages`.
+## Получение APK с телефона
+GitHub Actions запускает сборку автоматически после изменений в main. Открой вкладку Actions → Build STAR APK → последний запуск → Artifacts → STAR-debug-apk.
 
-## Обязательная доработка перед тестированием
-В текущем исходнике экран авторизации оставлен как точка подключения. Для реальной отправки SMS нужно подключить `PhoneAuthProvider.verifyPhoneNumber(...)` с Activity и обработчиками `onVerificationCompleted`, `onVerificationFailed`, `onCodeSent`, а после успешного входа записывать/обновлять:
-`users/{uid} = { phoneNumber: user.phoneNumber, createdAt: ... }`.
-Также нужно установить `currentActivity` из `MainActivity` или передать Activity в composable. Не тестируй правила на открытой базе.
+Важно: без настоящего `app/google-services.json` APK может собраться, но Firebase не инициализируется, поэтому SMS-вход и чаты не будут работать. Не размещай Firebase-файл в публичном репозитории; лучше хранить его в GitHub Actions Secrets и создавать файл во время сборки.
 
-## Схема Firestore
+## Структура Firestore
 - `users/{uid}`: `phoneNumber`, `createdAt`
 - `chats/{uid1_uid2}`: `members`, `phones`, `lastMessage`, `updatedAt`
 - `chats/{chatId}/messages/{messageId}`: `senderId`, `text`, `createdAt`
-
-## Сборка
-Открой проект в Android Studio или совместимой облачной Android-среде, синхронизируй Gradle и собери APK. На одном только телефоне это может потребовать облачного сервиса сборки.
