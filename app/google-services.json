@@ -1,0 +1,19 @@
+{
+  "project_info": {
+    "project_number": "292408952803",
+    "project_id": "star-4b351",
+    "storage_bucket": "star-4b351.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:292408952803:android:00fd657889b4ca9784c2d6",
+        "android_client_info": { "package_name": "com.star.messenger" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyBoCK_71ElTwuY2JQmFFoiL3cmQv6945yg" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}
