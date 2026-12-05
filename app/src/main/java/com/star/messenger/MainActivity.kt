@@ -41,7 +41,6 @@ private val auth get() = FirebaseAuth.getInstance()
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        currentActivity = this
         setContent { MaterialTheme { StarApp(this) } }
     }
 }
