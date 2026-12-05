@@ -77,8 +77,6 @@ fun StarApp() {
         PhoneLogin(
             error = error,
             onSendCode = { phone, onCode ->
-                val activity = currentActivity
-                if (activity == null) { error = "Перезапусти приложение"; return@PhoneLogin }
                 val normalized = phone.trim()
                 if (!normalized.matches(Regex("^\\+[1-9][0-9]{7,14}$"))) { error = "Введи номер в формате +7924..."; return@PhoneLogin }
                 val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
