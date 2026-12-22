@@ -158,7 +158,7 @@ private class GameView(ctx: Context) : View(ctx) {
         }
     }
 
-    private fun drawPhone(c:Canvas,l:Float,t:Float,pw:Float,ph:Float) {
+    private fun blend(a:Int,b:Int,f:Float):Int { val q=f.coerceIn(0f,1f); return Color.rgb((Color.red(a)+(Color.red(b)-Color.red(a))*q).toInt(),(Color.green(a)+(Color.green(b)-Color.green(a))*q).toInt(),(Color.blue(a)+(Color.blue(b)-Color.blue(a))*q).toInt()) }\n\n    private fun drawPhone(c:Canvas,l:Float,t:Float,pw:Float,ph:Float) {
         // Rear shell peeking behind the front: curved frame, chroma strip and quad camera.
         p.color=Color.rgb(66,72,91)
         c.save(); c.rotate(7f,l+pw*.56f,t+ph*.5f)
@@ -176,7 +176,12 @@ private class GameView(ctx: Context) : View(ctx) {
         p.color=Color.rgb(5,6,11); c.drawRoundRect(l,t,l+pw,t+ph,24f,24f,p)
         p.color=Color.rgb(18,15,28); c.drawRoundRect(l+5,t+5,l+pw-5,t+ph-5,20f,20f,p)
         // Screen heat gradient
-        p.shader=LinearGradient(l,t,l+pw,t+ph,intArrayOf(Color.rgb(53,26,82),Color.rgb(14,17,35),Color.rgb(32,13,48)),null,Shader.TileMode.CLAMP)
+        val heatLevel = ((temp - 25f) / 75f).coerceIn(0f, 1f)
+        val coolColor = Color.rgb(53, 26, 82)
+        val warmColor = Color.rgb(170, 55, 35)
+        val hotColor = Color.rgb(255, 75, 20)
+        val screenColor = if (heatLevel < .5f) blend(coolColor, warmColor, heatLevel * 2f) else blend(warmColor, hotColor, (heatLevel - .5f) * 2f)
+        p.shader=LinearGradient(l,t,l+pw,t+ph,intArrayOf(screenColor,Color.rgb(14,17,35),blend(Color.rgb(32,13,48),screenColor,.55f)),null,Shader.TileMode.CLAMP)
         c.drawRoundRect(l+8,t+8,l+pw-8,t+ph-8,17f,17f,p); p.shader=null
         // centered punch-hole camera and earpiece
         p.color=Color.BLACK; c.drawCircle(l+pw/2,t+13f,5.5f,p)
@@ -195,7 +200,7 @@ private class GameView(ctx: Context) : View(ctx) {
         c.drawRoundRect(l+pw-1,t+ph*.22f,l+pw+4,t+ph*.34f,3f,3f,p)
         c.drawRoundRect(l+pw-1,t+ph*.39f,l+pw+4,t+ph*.49f,3f,3f,p)
         // warm edge glow
-        if(temp>65) { p.color=Color.argb(((temp-65)*3).toInt().coerceIn(0,100),255,65,35); p.style=Paint.Style.STROKE; p.strokeWidth=3f; c.drawRoundRect(l-2,t-2,l+pw+2,t+ph+2,25f,25f,p); p.style=Paint.Style.FILL }
+        if(temp>40) { val glow=((temp-40)*3.2f).toInt().coerceIn(0,190); p.color=Color.argb(glow,255,(210- temp*1.8f).toInt().coerceIn(35,180),25); p.style=Paint.Style.STROKE; p.strokeWidth=3f+heatLevel*5f; c.drawRoundRect(l-2,t-2,l+pw+2,t+ph+2,25f,25f,p); p.style=Paint.Style.FILL }
     }
 
     private fun drawShards(c:Canvas) {
