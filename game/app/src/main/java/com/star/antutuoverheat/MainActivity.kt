@@ -158,7 +158,9 @@ private class GameView(ctx: Context) : View(ctx) {
         }
     }
 
-    private fun blend(a:Int,b:Int,f:Float):Int { val q=f.coerceIn(0f,1f); return Color.rgb((Color.red(a)+(Color.red(b)-Color.red(a))*q).toInt(),(Color.green(a)+(Color.green(b)-Color.green(a))*q).toInt(),(Color.blue(a)+(Color.blue(b)-Color.blue(a))*q).toInt()) }\n\n    private fun drawPhone(c:Canvas,l:Float,t:Float,pw:Float,ph:Float) {
+    private fun blend(a:Int,b:Int,f:Float):Int { val q=f.coerceIn(0f,1f); return Color.rgb((Color.red(a)+(Color.red(b)-Color.red(a))*q).toInt(),(Color.green(a)+(Color.green(b)-Color.green(a))*q).toInt(),(Color.blue(a)+(Color.blue(b)-Color.blue(a))*q).toInt()) }
+
+    private fun drawPhone(c:Canvas,l:Float,t:Float,pw:Float,ph:Float) {
         // Rear shell peeking behind the front: curved frame, chroma strip and quad camera.
         p.color=Color.rgb(66,72,91)
         c.save(); c.rotate(7f,l+pw*.56f,t+ph*.5f)
