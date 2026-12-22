@@ -63,6 +63,7 @@ data class MessageItem(
 fun StarApp(activity: ComponentActivity) {
     var user by remember { mutableStateOf(auth.currentUser) }
     var selectedChat by remember { mutableStateOf<ChatItem?>(null) }
+    var showAntutu by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
 
     DisposableEffect(Unit) {
@@ -102,8 +103,11 @@ fun StarApp(activity: ComponentActivity) {
                 }.addOnFailureListener { error = it.localizedMessage ?: "Неверный код" }
             }
         )
+    } else if (showAntutu) {
+        AntutuGameScreen(onBack = { showAntutu = false })
     } else if (selectedChat == null) {
         ChatListScreen(
+            onOpenGame = { showAntutu = true },
             onOpen = { selectedChat = it },
             onSignOut = { auth.signOut() },
             onError = { error = it }
@@ -144,7 +148,7 @@ fun PhoneLogin(error: String, onSendCode: (String, (String) -> Unit) -> Unit, on
 }
 
 @Composable
-fun ChatListScreen(onOpen: (ChatItem) -> Unit, onSignOut: () -> Unit, onError: (String) -> Unit) {
+fun ChatListScreen(onOpenGame: () -> Unit, onOpen: (ChatItem) -> Unit, onSignOut: () -> Unit, onError: (String) -> Unit) {
     val uid = auth.currentUser?.uid ?: return
     var chats by remember { mutableStateOf(listOf<ChatItem>()) }
     var showNew by remember { mutableStateOf(false) }
@@ -166,6 +170,7 @@ fun ChatListScreen(onOpen: (ChatItem) -> Unit, onSignOut: () -> Unit, onError: (
     Column(Modifier.fillMaxSize().background(StarBg)) {
         Row(Modifier.fillMaxWidth().background(StarPurple).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("STAR", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = onOpenGame) { Text("ANTUTU", color = Color.White, fontWeight = FontWeight.Bold) }
             TextButton(onClick = onSignOut) { Text("Выйти", color = Color.White) }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
